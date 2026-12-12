@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cabeceras de carteles: ¿te gustan?</title>
+<meta name="claude:search" content="Página para votar en el móvil las cabeceras de los carteles de una tienda. Cada cabecera se marca con me gusta, no me gusta o cambiar, con una nota, y al final se manda el resumen por WhatsApp. Lista de imágenes en tarjetas con botones grandes.">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4ede1; color: #171412; }
+  header { position: sticky; top: 0; z-index: 5; background: #171412; color: #f4ede1; padding: 10px 14px; }
+  header h1 { font-size: 17px; margin: 0; }
+  .barra { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; }
+  .prog { flex: 1; height: 8px; background: #4a423b; border-radius: 4px; overflow: hidden; }
+  .prog i { display: block; height: 100%; width: 0; background: #2f9e44; transition: width .2s; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 120px; }
+  .intro { background: #fff; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+  .intro input { width: 100%; margin-top: 8px; padding: 11px 12px; font-size: 16px; border: 2px solid #c9a96a; border-radius: 10px; }
+  .filtros { display: flex; gap: 6px; margin: 12px 0 4px; flex-wrap: wrap; }
+  .filtros button { flex: 1; min-height: 38px; border-radius: 19px; border: 2px solid #c9a96a; background: #fff; font-weight: 700; font-size: 13px; color: #171412; }
+  .filtros button.si { background: #171412; color: #f4ede1; border-color: #171412; }
+  h2 { font-size: 15px; margin: 18px 2px 8px; }
+  .c { background: #fff; border-radius: 12px; padding: 10px; margin-bottom: 10px; border: 3px solid transparent; }
+  .c.gusta { border-color: #2f9e44; } .c.nogusta { border-color: #e03131; } .c.cambiar { border-color: #f08c00; }
+  .tit { display: flex; align-items: baseline; gap: 8px; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .tit b { background: #171412; color: #fff; border-radius: 6px; padding: 1px 7px; font-size: 13px; }
+  .c img { width: 100%; display: block; border-radius: 6px; background: #eee; aspect-ratio: 1000 / 157; object-fit: contain; }
+  .bts { display: flex; gap: 6px; margin-top: 8px; }
+  .bts button { flex: 1; min-height: 44px; border-radius: 10px; border: 2px solid #ddd; background: #fff; font-size: 14px; font-weight: 700; color: #171412; }
+  .bts .g.si { background: #2f9e44; border-color: #2f9e44; color: #fff; }
+  .bts .n.si { background: #e03131; border-color: #e03131; color: #fff; }
+  .bts .m.si { background: #f08c00; border-color: #f08c00; color: #fff; }
+  .c textarea { display: none; width: 100%; margin-top: 8px; padding: 9px 10px; font-size: 15px; font-family: inherit; border: 2px solid #f08c00; border-radius: 10px; resize: vertical; }
+  .c.cambiar textarea { display: block; }
+  .ideas textarea { display: block; border-color: #c9a96a; min-height: 80px; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -3px 12px rgba(0,0,0,.15); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+  footer .in { max-width: 640px; margin: 0 auto; display: flex; gap: 8px; }
+  footer button, footer a { min-height: 50px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; }
+  #enviar { flex: 1; background: #2f9e44; color: #fff; } #enviar:disabled { opacity: .6; }
+  #wa { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; background: #25d366; color: #fff; }
+  #copiar { background: #171412; color: #f4ede1; padding: 0 14px; }
+  .aviso { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #171412; color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 14px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cabeceras de carteles: ¿te gustan?</h1>
+  <div class="barra"><div class="prog"><i id="prog"></i></div><span id="cuenta">0 de 0</span></div>
+</header>
+<main>
+  <div class="intro">
+    Son las cabeceras que salen ahora en los carteles de la tienda. Marca cada una: <b>👍 Me gusta</b>, <b>👎 No me gusta</b> o <b>✏️ Cambiar</b> (y escribe qué cambiarías: color, icono, texto…).
+    Al acabar, pulsa <b>💾 Guardar mis votos</b> y listo. Si lo dejas a medias no se pierde (se queda en este móvil), y si cambias de opinión puedes volver a guardar: cuenta lo último.
+    <input id="nombre" placeholder="Tu nombre y sección" autocomplete="name">
+  </div>
+  <div class="filtros" id="filtros"></div>
+  <div id="lista"></div>
+  <div class="c ideas"><div class="tit">💡 Ideas: cabeceras que faltan o que cambiarías</div><textarea id="ideas" placeholder="Escribe aquí (opcional)"></textarea></div>
+</main>
+<footer><div class="in"><button id="enviar">💾 Guardar mis votos</button></div>
+</footer>
+<pre id="copia" style="display:none;white-space:pre-wrap;user-select:all;background:#fff;margin:0 12px 120px;padding:12px;border-radius:12px;font-size:13px"></pre>
+<div class="aviso" id="aviso"></div>
+<script>
+  const DATOS = [{"num": 1, "id": "alimentacion-hiper", "n": "Alimentación", "g": "Secciones"}, {"num": 2, "id": "alimentacion-nuevo", "n": "Alimentación (diseño nuevo)", "g": "Secciones"}, {"num": 3, "id": "automovil-hiper", "n": "Automóvil", "g": "Secciones"}, {"num": 4, "id": "bebidas-bodega-nuevo", "n": "Bebidas y bodega (diseño nuevo)", "g": "Secciones"}, {"num": 5, "id": "bricolaje-hiper", "n": "Bricolaje", "g": "Secciones"}, {"num": 6, "id": "calzado-hiper", "n": "Calzado", "g": "Secciones"}, {"num": 7, "id": "camping-hiper", "n": "Camping", "g": "Secciones"}, {"num": 8, "id": "carniceria-hiper", "n": "Carnicería", "g": "Secciones"}, {"num": 9, "id": "charcuteria-hiper", "n": "Charcutería", "g": "Secciones"}, {"num": 10, "id": "congelados-hiper", "n": "Congelados", "g": "Secciones"}, {"num": 11, "id": "cremeria-nuevo", "n": "Cremería (diseño nuevo)", "g": "Secciones"}, {"num": 12, "id": "cremeria-lacteos-hiper", "n": "Cremería y lácteos", "g": "Secciones"}, {"num": 13, "id": "cultura-hiper", "n": "Cultura", "g": "Secciones"}, {"num": 14, "id": "deporte-hiper", "n": "Deporte", "g": "Secciones"}, {"num": 15, "id": "descanso-hiper", "n": "Descanso", "g": "Secciones"}, {"num": 16, "id": "drogueria-hiper", "n": "Droguería", "g": "Secciones"}, {"num": 17, "id": "electrodomesticos-hiper", "n": "Electrodomésticos", "g": "Secciones"}, {"num": 18, "id": "fruteria-hiper", "n": "Frutería", "g": "Secciones"}, {"num": 19, "id": "gama-blanca-hiper", "n": "Gama blanca", "g": "Secciones"}, {"num": 20, "id": "hogar-textil-hiper", "n": "Hogar textil", "g": "Secciones"}, {"num": 21, "id": "imagen-sonido-hiper", "n": "Imagen y sonido", "g": "Secciones"}, {"num": 22, "id": "informatica-hiper", "n": "Informática", "g": "Secciones"}, {"num": 23, "id": "jardin-hiper", "n": "Jardín", "g": "Secciones"}, {"num": 24, "id": "juguetes-hiper", "n": "Juguetes", "g": "Secciones"}, {"num": 25, "id": "lacteos-nuevo", "n": "Lácteos (diseño nuevo)", "g": "Secciones"}, {"num": 26, "id": "mascotas-hiper", "n": "Mascotas", "g": "Secciones"}, {"num": 27, "id": "menaje-hiper", "n": "Menaje", "g": "Secciones"}, {"num": 28, "id": "muebles-hiper", "n": "Muebles", "g": "Secciones"}, {"num": 29, "id": "navidad-hiper", "n": "Navidad", "g": "Secciones"}, {"num": 30, "id": "pae-hiper", "n": "PAE (pequeño electrodoméstico)", "g": "Secciones"}, {"num": 31, "id": "panaderia-hiper", "n": "Panadería", "g": "Secciones"}, {"num": 32, "id": "papeleria-hiper", "n": "Papelería", "g": "Secciones"}, {"num": 33, "id": "pasteleria-hiper", "n": "Pastelería", "g": "Secciones"}, {"num": 34, "id": "perfumeria-hiper", "n": "Perfumería", "g": "Secciones"}, {"num": 35, "id": "pescaderia-hiper", "n": "Pescadería", "g": "Secciones"}, {"num": 36, "id": "puericultura-hiper", "n": "Puericultura", "g": "Secciones"}, {"num": 37, "id": "ropa-hogar-hiper", "n": "Ropa de hogar", "g": "Secciones"}, {"num": 38, "id": "sushi-hiper", "n": "Sushi", "g": "Secciones"}, {"num": 39, "id": "tecnologia-hiper", "n": "Tecnología", "g": "Secciones"}, {"num": 40, "id": "temporada-invierno-hiper", "n": "Temporada invierno", "g": "Secciones"}, {"num": 41, "id": "temporada-verano-hiper", "n": "Temporada verano", "g": "Secciones"}, {"num": 42, "id": "textil-hiper", "n": "Textil", "g": "Secciones"}, {"num": 43, "id": "oferta-hiper", "n": "Oferta", "g": "Promociones"}, {"num": 44, "id": "el-mas-barato-hiper", "n": "El más barato", "g": "Promociones"}, {"num": 45, "id": "bajamos-el-precio-hiper", "n": "Bajamos el precio", "g": "Promociones"}, {"num": 46, "id": "el-mejor-precio-hiper", "n": "El mejor precio", "g": "Promociones"}, {"num": 47, "id": "super-ahorro-hiper", "n": "Super ahorro", "g": "Promociones"}, {"num": 48, "id": "superoferton-hiper", "n": "Superofertón", "g": "Promociones"}, {"num": 49, "id": "rebajas-hiper", "n": "Rebajas", "g": "Promociones"}, {"num": 50, "id": "black-friday-hiper", "n": "Black Friday", "g": "Promociones"}, {"num": 51, "id": "halloween-hiper", "n": "Halloween", "g": "Promociones"}, {"num": 52, "id": "ofertas-navidad-hiper", "n": "Ofertas de Navidad", "g": "Promociones"}, {"num": 53, "id": "3x2-hiper", "n": "3x2", "g": "Promociones"}, {"num": 54, "id": "2x1-hiper", "n": "2x1", "g": "Promociones"}, {"num": 55, "id": "llevas-3-pagas-2-hiper", "n": "Llévate 3 y paga 2", "g": "Promociones"}, {"num": 56, "id": "segunda-70-hiper", "n": "La segunda al 70 %", "g": "Promociones"}, {"num": 57, "id": "1-euro-hiper", "n": "1 €", "g": "Promociones"}, {"num": 58, "id": "2-euros-hiper", "n": "2 €", "g": "Promociones"}, {"num": 59, "id": "3-euros-hiper", "n": "3 €", "g": "Promociones"}, {"num": 60, "id": "precios-redondos-hiper", "n": "Precios redondos 1, 2, 3, 4, 5 €", "g": "Promociones"}, {"num": 61, "id": "oferton-hiper", "n": "Ofertón", "g": "Promociones"}, {"num": 62, "id": "precio-loco-hiper", "n": "Precio loco", "g": "Promociones"}, {"num": 63, "id": "solo-hoy-hiper", "n": "Solo hoy", "g": "Promociones"}, {"num": 64, "id": "rebajazo-hiper", "n": "Rebajazo", "g": "Promociones"}, {"num": 65, "id": "liquidacion-hiper", "n": "Liquidación", "g": "Promociones"}, {"num": 66, "id": "ultimas-unidades-hiper", "n": "Últimas unidades", "g": "Promociones"}, {"num": 67, "id": "3x2", "n": "3x2", "g": "Otras"}, {"num": 68, "id": "alianzas-locales-letras", "n": "Alianzas locales letras", "g": "Otras"}, {"num": 69, "id": "e-leclerc-leon-naranja", "n": "E.Leclerc León", "g": "Otras"}, {"num": 70, "id": "eco-plus", "n": "Eco plus: economizar", "g": "Otras"}, {"num": 71, "id": "el-mejor-precio-amarillo", "n": "El mejor precio amarillo", "g": "Otras"}, {"num": 72, "id": "marca-guia", "n": "Marca guía: elige sólo lo mejor", "g": "Otras"}, {"num": 73, "id": "oferta", "n": "Oferta", "g": "Otras"}, {"num": 74, "id": "oferta-del-dia", "n": "Oferta del día", "g": "Otras"}];
+  const IMG = 'encabezados/';
+  const CLAVE = 'cabecerasVotos1';
+  const CONSULTA = 'cabeceras';
+  const BOT = {"gusta": "👍 Me gusta", "nogusta": "👎 No", "cambiar": "✏️ Cambiar"};
+  const URL_VOTOS = 'https://script.google.com/macros/s/AKfycbzzR7itUXqMRHZdUVvzAYRSNv_ITYrkZHGG7xYZYENY3X8EwhVIVwt4pNMATvKr0rCaww/exec';
+  let st = {}; try { st = JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch (e) {}
+  st.v = st.v || {}; st.t = st.t || {};
+  if (!st.id) st.id = Array.from({ length: 16 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]).join('');
+  let filtro = 'Todas';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(st)); } catch (e) {} contar(); }
+  function contar() {
+    const hechas = DATOS.filter(d => st.v[d.num]).length;
+    document.getElementById('cuenta').textContent = `${hechas} de ${DATOS.length}`;
+    document.getElementById('prog').style.width = (100 * hechas / DATOS.length) + '%';
+  }
+  function pintarFiltros() {
+    const gs = ['Todas', ...new Set(DATOS.map(d => d.g)), 'Sin votar'];
+    document.getElementById('filtros').innerHTML = gs.map(g => `<button class="${g === filtro ? 'si' : ''}" onclick="filtro='${g}';pintar()">${g}</button>`).join('');
+  }
+  function pintar() {
+    pintarFiltros();
+    let html = '', grupo = '';
+    DATOS.filter(d => filtro === 'Todas' || d.g === filtro || (filtro === 'Sin votar' && !st.v[d.num])).forEach(d => {
+      if (d.g !== grupo) { grupo = d.g; html += `<h2>${esc(grupo)}</h2>`; }
+      const v = st.v[d.num] || '';
+      html += `<div class="c ${v}" id="c${d.num}">
+        <div class="tit"><b>${d.num}</b>${esc(d.n)}${d.tag ? ` <span style="font-weight:400;color:#888;font-size:12px">${esc(d.tag)}</span>` : ''}</div>
+        <img loading="lazy" src="${IMG}${encodeURIComponent(d.id)}.jpg" alt="${esc(d.n)}">
+        <div class="bts">
+          <button class="g ${v === 'gusta' ? 'si' : ''}" onclick="votar(${d.num},'gusta')">${BOT.gusta}</button>
+          <button class="n ${v === 'nogusta' ? 'si' : ''}" onclick="votar(${d.num},'nogusta')">${BOT.nogusta}</button>
+          <button class="m ${v === 'cambiar' ? 'si' : ''}" onclick="votar(${d.num},'cambiar')">${BOT.cambiar}</button>
+        </div>
+        <textarea placeholder="¿Qué cambiarías?" oninput="st.t[${d.num}]=this.value;guardar()">${esc(st.t[d.num] || '')}</textarea>
+      </div>`;
+    });
+    document.getElementById('lista').innerHTML = html || '<div class="intro">¡Ya has votado todas! 👏 Pulsa «💾 Guardar mis votos».</div>';
+    contar();
+  }
+  function votar(num, v) {
+    st.v[num] = st.v[num] === v ? '' : v;
+    guardar();
+    const c = document.getElementById('c' + num);
+    c.className = 'c ' + st.v[num];
+    c.querySelectorAll('.bts button').forEach(b => b.classList.toggle('si', (b.classList.contains('g') && st.v[num] === 'gusta') || (b.classList.contains('n') && st.v[num] === 'nogusta') || (b.classList.contains('m') && st.v[num] === 'cambiar')));
+    if (st.v[num] === 'cambiar') c.querySelector('textarea').focus();
+  }
+  function texto() {
+    const de = v => DATOS.filter(d => st.v[d.num] === v);
+    const lin = (t, arr) => arr.length ? `${t} (${arr.length}): ${arr.map(d => d.num).join(', ')}\n` : '';
+    let s = `${document.title.toUpperCase()}\nDe: ${(st.nombre || '').trim() || '(sin nombre)'}\n\n`;
+    s += lin(BOT.gusta, de('gusta')) + lin(BOT.nogusta, de('nogusta'));
+    const cam = de('cambiar');
+    if (cam.length) s += `✏️ Cambiar (${cam.length}):\n` + cam.map(d => `  ${d.num} ${d.n}: ${(st.t[d.num] || '').trim() || '—'}`).join('\n') + '\n';
+    const sin = DATOS.length - DATOS.filter(d => st.v[d.num]).length;
+    if (sin) s += `Sin votar: ${sin}\n`;
+    if ((st.ideas || '').trim()) s += `\n💡 Ideas: ${st.ideas.trim()}\n`;
+    return s;
+  }
+  function aviso(t) { const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.display = 'none', 2500); }
+  const nom = document.getElementById('nombre'); nom.value = st.nombre || ''; nom.oninput = () => { st.nombre = nom.value; guardar(); };
+  const ide = document.getElementById('ideas'); ide.value = st.ideas || ''; ide.oninput = () => { st.ideas = ide.value; guardar(); };
+  const env = document.getElementById('enviar');
+  env.onclick = async () => {
+    if (!(st.nombre || '').trim()) { aviso('Escribe tu nombre arriba'); nom.focus(); nom.scrollIntoView({ block: 'center' }); return; }
+    const de = v => DATOS.filter(d => st.v[d.num] === v);
+    const datos = { action: 'consulta_voto', consulta: CONSULTA, id: st.id, nombre: st.nombre.trim(),
+      gusta: de('gusta').map(d => d.num).join(', '), nogusta: de('nogusta').map(d => d.num).join(', '),
+      cambiar: de('cambiar').map(d => `${d.num} ${d.n}: ${(st.t[d.num] || '').trim() || '—'}`).join('\n'),
+      ideas: (st.ideas || '').trim(), votadas: `${DATOS.filter(d => st.v[d.num]).length} de ${DATOS.length}` };
+    env.disabled = true; env.textContent = 'Guardando…';
+    try {
+      const r = await (await fetch(URL_VOTOS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(datos) })).json();
+      if (r.status !== 'success') throw new Error(r.message || 'error');
+      st.enviado = Date.now(); guardar();
+      env.textContent = '✅ Guardado, ¡gracias!'; aviso(r.cambiado ? 'Cambiado: cuenta lo último' : 'Guardado, ¡gracias!');
+      setTimeout(() => { env.disabled = false; env.textContent = '💾 Volver a guardar'; }, 4000);
+    } catch (e) {
+      env.disabled = false; env.textContent = '💾 Reintentar';
+      aviso('No se ha podido guardar. Mira que tengas internet y pulsa otra vez');
+    }
+  };
+  if (st.enviado) env.textContent = '💾 Volver a guardar';
+  pintar();
+</script>
+</body>
+</html>
