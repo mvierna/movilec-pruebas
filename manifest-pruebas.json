@@ -10,16 +10,28 @@
   "theme_color": "#0b70b5",
   "icons": [
     {
-      "src": "icono-360-192.png",
+      "src": "icono-360-pc-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icono-360.png",
+      "src": "icono-360-pc.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icono-360-movil-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icono-360-movil.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "share_target": {
